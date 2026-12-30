@@ -26,12 +26,12 @@ export async function createAuthClient() {
   );
 }
 
-// Di-cache per request supaya getUser() hanya dipanggil 1x (bukan per query).
+// getSession() memvalidasi sesi dari cookie secara lokal tanpa round-trip ke server auth.
+// Di-cache per request supaya tidak diulang di tiap fungsi baca.
 export const getAdminSession = cache(async () => {
   const supabase = await createAuthClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  return data.user;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user ?? null;
 });
 
 export async function requireAdmin() {

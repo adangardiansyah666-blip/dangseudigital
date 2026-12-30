@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { OrderRow } from "@/lib/orders";
+import type { PaymentAccount } from "@/data/site";
 import { deleteOrder } from "@/lib/admin-actions";
 import { rupiah } from "@/lib/format";
 import { swalAlert, swalConfirm, swalToast } from "@/lib/swal";
@@ -28,9 +29,11 @@ function formatDate(iso: string) {
 export default function AdminOrdersTable({
   orders,
   products,
+  payments,
 }: {
   orders: OrderRow[];
   products: { slug: string; name: string; price: number }[];
+  payments: PaymentAccount[];
 }) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
@@ -160,6 +163,7 @@ export default function AdminOrdersTable({
         open={modalOpen}
         order={selected}
         products={products}
+        payments={payments}
         onClose={() => setModalOpen(false)}
       />
     </>

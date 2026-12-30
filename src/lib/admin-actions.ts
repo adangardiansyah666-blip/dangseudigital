@@ -198,6 +198,45 @@ export async function getProductFileUrl(slug: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
+export async function saveSiteSettings(input: {
+  name: string;
+  tagline: string;
+  description: string;
+  waAdmin: string;
+  waAdminDisplay: string;
+  email: string;
+  socials: Record<string, string>;
+  payments: { id: string; type: "bank" | "ewallet"; name: string; number: string; holder: string }[];
+}) {
+  await requireAdmin();
+  const name = input.name.trim();
+  const waAdmin = input.waAdmin.replace(/\D/g, "");
+  if (!name || !waAdmin) {
+    return { ok: false as const, error: "Nama toko dan nomor WA admin wajib diisi." };
+  }
+  try {
+    await query(
+      `update public.site_settings set
+        name=$1, tagline=$2, description=$3, wa_admin=$4, wa_admin_display=$5,
+        email=$6, socials=$7::jsonb, payments=$8::jsonb, updated_at=now()
+       where id=1`,
+      [
+        name,
+        input.tagline.trim(),
+        input.description.trim(),
+        waAdmin,
+        input.waAdminDisplay.trim(),
+        input.email.trim(),
+        JSON.stringify(input.socials),
+        JSON.stringify(input.payments),
+      ],
+    );
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: (e as Error).message };
+  }
+}
+
 export async function deleteProduct(slug: string) {
   await requireAdmin();
   try {

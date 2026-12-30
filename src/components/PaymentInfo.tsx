@@ -1,8 +1,8 @@
-import { payments } from "@/data/site";
+import { payments as defaultPayments, type PaymentAccount } from "@/data/site";
 import BrandIcon from "./BrandIcon";
 import CopyButton from "./CopyButton";
 
-export default function PaymentInfo() {
+export default function PaymentInfo({ payments = defaultPayments }: { payments?: PaymentAccount[] }) {
   return (
     <div className="rounded-2xl border border-emerald-950/5 bg-white p-5">
       <h3 className="font-semibold text-slate-900">Pembayaran</h3>

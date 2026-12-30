@@ -2,24 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { payments } from "@/data/site";
+import type { PaymentAccount } from "@/data/site";
 import type { OrderRow, OrderStatus } from "@/lib/orders";
 import { saveOrder, type OrderInput } from "@/lib/admin-actions";
 import { swalAlert, swalConfirm, swalToast } from "@/lib/swal";
 import AdminModal from "./AdminModal";
 import { CloseIcon, ReceiptIcon, SaveIcon } from "@/components/icons";
 
-const emptyInput: OrderInput = {
-  productSlug: "template-keuangan-umkm",
-  productName: "Template Keuangan UMKM",
-  qty: 1,
-  amount: 49000,
-  customerName: "",
-  customerContact: "",
-  paymentMethod: payments[0]?.name ?? "BCA",
-  note: "",
-  status: "baru",
-};
+function emptyInput(payments: PaymentAccount[]): OrderInput {
+  return {
+    productSlug: "template-keuangan-umkm",
+    productName: "Template Keuangan UMKM",
+    qty: 1,
+    amount: 49000,
+    customerName: "",
+    customerContact: "",
+    paymentMethod: payments[0]?.name ?? "BCA",
+    note: "",
+    status: "baru",
+  };
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -34,11 +36,13 @@ export default function OrderFormModal({
   open,
   order,
   products,
+  payments,
   onClose,
 }: {
   open: boolean;
   order: OrderRow | null;
   products: { slug: string; name: string; price: number }[];
+  payments: PaymentAccount[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -57,7 +61,7 @@ export default function OrderFormModal({
           note: order.note ?? "",
           status: order.status,
         }
-      : emptyInput,
+      : emptyInput(payments),
   );
   const [pending, startTransition] = useTransition();
 

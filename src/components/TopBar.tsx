@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
+import type { SiteSettings } from "@/lib/settings";
 import { WaIcon } from "./icons";
 import LogoMark from "./LogoMark";
 
@@ -16,7 +17,7 @@ const menu = [
 
 const sectionIds = ["katalog", "tentang", "kontak"];
 
-export default function TopBar() {
+export default function TopBar({ settings = site }: { settings?: Pick<SiteSettings, "name" | "waAdmin"> }) {
   const pathname = usePathname();
   const [active, setActive] = useState("beranda");
 
@@ -53,7 +54,7 @@ export default function TopBar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <LogoMark />
-          <span className="text-lg font-bold tracking-tight">{site.name}</span>
+          <span className="text-lg font-bold tracking-tight">{settings.name}</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -72,7 +73,7 @@ export default function TopBar() {
             </Link>
           ))}
           <a
-            href={`https://wa.me/${site.waAdmin}`}
+            href={`https://wa.me/${settings.waAdmin}`}
             target="_blank"
             rel="noreferrer"
             className="ml-2 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
@@ -82,7 +83,7 @@ export default function TopBar() {
         </nav>
 
         <a
-          href={`https://wa.me/${site.waAdmin}`}
+          href={`https://wa.me/${settings.waAdmin}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white md:hidden"

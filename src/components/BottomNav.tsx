@@ -29,13 +29,16 @@ function IconChat() {
   );
 }
 
-const items = [
-  { label: "Beranda", href: "/", Icon: IconHome },
-  { label: "Katalog", href: "/#katalog", Icon: IconGrid },
-  { label: "WhatsApp", href: `https://wa.me/${site.waAdmin}`, Icon: IconChat },
-];
+function makeItems(waAdmin: string) {
+  return [
+    { label: "Beranda", href: "/", Icon: IconHome },
+    { label: "Katalog", href: "/#katalog", Icon: IconGrid },
+    { label: "WhatsApp", href: `https://wa.me/${waAdmin}`, Icon: IconChat },
+  ];
+}
 
-export default function BottomNav() {
+export default function BottomNav({ waAdmin = site.waAdmin }: { waAdmin?: string }) {
+  const items = makeItems(waAdmin);
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-emerald-950/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-3">

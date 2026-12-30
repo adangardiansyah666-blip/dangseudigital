@@ -1,14 +1,23 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { payments, site } from "@/data/site";
+import { payments as defaultPayments, site as defaultSite, type PaymentAccount } from "@/data/site";
+import type { SiteSettings } from "@/lib/settings";
 import type { Product } from "@/data/products";
 import { rupiah, waLink } from "@/lib/format";
 import { createOrder } from "@/lib/orders";
 import { swalAlert, swalToast } from "@/lib/swal";
 import { WaIcon } from "./icons";
 
-export default function OrderForm({ product }: { product: Product }) {
+export default function OrderForm({
+  product,
+  settings,
+}: {
+  product: Product;
+  settings?: SiteSettings;
+}) {
+  const payments = settings?.payments ?? defaultPayments;
+  const site = settings ?? defaultSite;
   const [nama, setNama] = useState("");
   const [kontak, setKontak] = useState("");
   const [qty, setQty] = useState(1);

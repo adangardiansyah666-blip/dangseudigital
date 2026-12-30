@@ -22,6 +22,7 @@ export default function AdminNav({ variant }: { variant: "sidebar" | "bottom" })
           <Link
             key={item.href}
             href={item.href}
+            prefetch={true}
             className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
               active(item.href) ? "text-emerald-700" : "text-slate-500"
             }`}

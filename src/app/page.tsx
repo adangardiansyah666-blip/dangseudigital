@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import TopBar from "@/components/TopBar";
 import { getActiveProducts } from "@/lib/products";
-import { site } from "@/data/site";
+import { getSiteSettings } from "@/lib/settings";
 import { GridIcon, WaIcon } from "@/components/icons";
 import LogoMark from "@/components/LogoMark";
 import { rupiah } from "@/lib/format";
@@ -14,16 +14,16 @@ export const instant = false;
 
 export default async function Home() {
   await connection();
-  const products = await getActiveProducts();
+  const [products, settings] = await Promise.all([getActiveProducts(), getSiteSettings()]);
   return (
     <>
-      <TopBar />
+      <TopBar settings={settings} />
       <main className="flex-1">
         <section className="bg-gradient-to-b from-emerald-50 to-transparent">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">
             <div>
               <p className="animate-fade-up text-sm font-semibold uppercase tracking-widest text-emerald-700">
-                {site.name}
+                {settings.name}
               </p>
               <h1
                 className="animate-fade-up mt-3 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl"
@@ -35,7 +35,7 @@ export default async function Home() {
                 className="animate-fade-up mt-4 text-justify text-slate-600"
                 style={{ animationDelay: "0.1s" }}
               >
-                {site.tagline}
+                {settings.tagline}
               </p>
               <div
                 className="animate-fade-up mt-6 flex flex-wrap gap-3"
@@ -48,7 +48,7 @@ export default async function Home() {
                   <GridIcon /> Lihat Katalog
                 </a>
                 <a
-                  href={`https://wa.me/${site.waAdmin}`}
+                  href={`https://wa.me/${settings.waAdmin}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-emerald-600/30 px-6 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
@@ -153,8 +153,8 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <Footer />
-      <BottomNav />
+      <Footer settings={settings} />
+      <BottomNav waAdmin={settings.waAdmin} />
     </>
   );
 }

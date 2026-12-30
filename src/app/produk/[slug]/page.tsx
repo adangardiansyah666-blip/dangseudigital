@@ -6,6 +6,7 @@ import OrderForm from "@/components/OrderForm";
 import PaymentInfo from "@/components/PaymentInfo";
 import TopBar from "@/components/TopBar";
 import { getProductBySlug } from "@/lib/products";
+import { getSiteSettings } from "@/lib/settings";
 import { rupiah } from "@/lib/format";
 import { EyeIcon, FileIcon } from "@/components/icons";
 import { connection } from "next/server";
@@ -16,7 +17,7 @@ export const instant = false;
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const [product, settings] = await Promise.all([getProductBySlug(slug), getSiteSettings()]);
   if (!product) notFound();
 
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
@@ -28,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <TopBar />
+      <TopBar settings={settings} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <nav className="text-sm text-slate-500">
           <Link href="/" className="hover:text-emerald-700">
@@ -125,13 +126,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
 
           <div className="grid content-start gap-5 lg:col-span-2">
-            <OrderForm product={product} />
-            <PaymentInfo />
+            <OrderForm product={product} settings={settings} />
+            <PaymentInfo payments={settings.payments} />
           </div>
         </div>
       </main>
-      <Footer />
-      <BottomNav />
+      <Footer settings={settings} />
+      <BottomNav waAdmin={settings.waAdmin} />
     </>
   );
 }

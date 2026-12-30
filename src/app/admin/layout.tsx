@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import AdminNav from "@/components/admin/AdminNav";
 import LogoutButton from "@/components/admin/LogoutButton";
@@ -11,7 +10,6 @@ import { getAdminSession } from "@/lib/supabase/session";
 export const instant = false;
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await connection();
   const user = await getAdminSession();
   if (!user) redirect("/login");
 
