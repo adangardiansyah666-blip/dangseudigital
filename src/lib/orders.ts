@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/session";
 
 export type OrderStatus = "baru" | "dibayar" | "dikirim" | "batal";
 
@@ -63,6 +64,7 @@ export async function createOrder(input: {
 }
 
 export async function getOrders(): Promise<OrderRow[]> {
+  await requireAdmin();
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("orders")
@@ -74,6 +76,7 @@ export async function getOrders(): Promise<OrderRow[]> {
 }
 
 export async function getOrderStats() {
+  await requireAdmin();
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("orders")
@@ -89,6 +92,7 @@ export async function getOrderStats() {
 }
 
 export async function updateOrderStatus(orderCode: string, status: OrderStatus) {
+  await requireAdmin();
   const supabase = createAdminClient();
   const { error } = await supabase.from("orders").update({ status }).eq("order_code", orderCode);
   if (error) return { ok: false as const, error: error.message };

@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/supabase/session";
 import type { Product } from "@/data/products";
 
 type ProductRow = {
@@ -61,6 +62,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getAllProducts(): Promise<Product[]> {
+  await requireAdmin();
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("products")

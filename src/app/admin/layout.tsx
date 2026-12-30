@@ -1,9 +1,19 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import AdminNav from "@/components/admin/AdminNav";
+import LogoutButton from "@/components/admin/LogoutButton";
 import LogoMark from "@/components/LogoMark";
+import { getAdminSession } from "@/lib/supabase/session";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await connection();
+  const user = await getAdminSession();
+  if (!user) redirect("/login");
+
   return (
     <div className="min-h-full bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
@@ -11,9 +21,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <LogoMark className="size-7" />
           Admin
         </Link>
-        <Link href="/" className="text-sm text-emerald-700">
-          Lihat toko
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="text-sm text-emerald-700">
+            Lihat toko
+          </Link>
+          <LogoutButton compact />
+        </div>
       </header>
 
       <div className="flex">
@@ -24,9 +37,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               Dangseu Admin
             </Link>
             <AdminNav variant="sidebar" />
-            <Link href="/" className="mt-auto rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">
-              ← Kembali ke toko
-            </Link>
+            <div className="mt-auto">
+              <p className="truncate rounded-xl px-3 py-2 text-xs text-slate-400" title={user.email ?? ""}>
+                {user.email ?? "Admin"}
+              </p>
+              <LogoutButton />
+              <Link href="/" className="block rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">
+                ← Kembali ke toko
+              </Link>
+            </div>
           </div>
         </aside>
 
