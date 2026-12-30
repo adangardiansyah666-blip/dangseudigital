@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const { Client } = require('pg');
 
 function loadEnv(p) {
@@ -11,13 +12,21 @@ function loadEnv(p) {
 
 (async () => {
   loadEnv('.env.local');
-  const sql = fs.readFileSync('supabase/migrations/001_init.sql', 'utf8');
-  const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  const dir = path.join('supabase', 'migrations');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 10000,
+  });
   await client.connect();
-  await client.query(sql);
-  const { rows: p } = await client.query('select slug, name, price from public.products order by created_at');
-  const { rows: o } = await client.query("select count(*)::int as n from public.orders");
-  console.log('PRODUCTS:' + JSON.stringify(p));
-  console.log('ORDERS:' + o[0].n);
+  for (const f of files) {
+    await client.query(fs.readFileSync(path.join(dir, f), 'utf8'));
+    console.log('MIGRATED:' + f);
+  }
+  const { rows: p } = await client.query('select count(*)::int as n from public.products');
+  const { rows: b } = await client.query('select id, public from storage.buckets where id like \'produk-%\'');
+  console.log('PRODUCTS:' + p[0].n);
+  console.log('BUCKETS:' + JSON.stringify(b));
   await client.end();
 })().catch((e) => { console.error('ERR:' + e.message); process.exit(1); });

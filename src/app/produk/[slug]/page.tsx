@@ -7,6 +7,7 @@ import PaymentInfo from "@/components/PaymentInfo";
 import TopBar from "@/components/TopBar";
 import { getProductBySlug } from "@/lib/products";
 import { rupiah } from "@/lib/format";
+import { EyeIcon, FileIcon } from "@/components/icons";
 import { connection } from "next/server";
 
 export const instant = false;
@@ -17,6 +18,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
+
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "");
+  const previewUrl = product.previewPath
+    ? `${base}/storage/v1/object/public/produk-preview/${product.previewPath}`
+    : null;
+  const isImage = Boolean(product.previewType?.startsWith("image/"));
+  const isPdf = product.previewType === "application/pdf" || product.previewName?.toLowerCase().endsWith(".pdf");
 
   return (
     <>
@@ -67,7 +75,53 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 ))}
               </ul>
               <p className="mt-4 text-xs text-slate-500">Format file : {product.fileHint}</p>
+              {product.fileName ? (
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-emerald-700">
+                  <FileIcon className="size-3.5" /> File asli : {product.fileName}
+                </p>
+              ) : null}
             </div>
+
+            {previewUrl ? (
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+                <div className="flex items-center gap-2">
+                  <EyeIcon className="size-5 text-emerald-700" />
+                  <div>
+                    <h2 className="font-semibold">Pratinjau Produk</h2>
+                    <p className="text-xs text-slate-500">
+                      Lihat isi produk sebelum membeli : {product.previewName ?? "pratinjau"}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  {isImage ? (
+                    <img
+                      src={previewUrl}
+                      alt={`Pratinjau ${product.name}`}
+                      className="mx-auto max-h-[600px] w-full object-contain"
+                    />
+                  ) : isPdf ? (
+                    <iframe
+                      src={previewUrl}
+                      title={`Pratinjau ${product.name}`}
+                      className="h-[560px] w-full"
+                    />
+                  ) : (
+                    <div className="grid gap-2 p-6 text-center text-sm text-slate-600">
+                      <p>Pratinjau tersedia dalam format berkas khusus.</p>
+                      <a
+                        href={previewUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 font-semibold text-emerald-700 hover:underline"
+                      >
+                        <EyeIcon className="size-4" /> Buka pratinjau
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="grid content-start gap-5 lg:col-span-2">

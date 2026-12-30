@@ -23,11 +23,13 @@ export async function middleware(request: NextRequest) {
     },
   );
 
+  // getSession() memvalidasi JWT secara lokal (tanpa round-trip ke server auth).
+  // Verifikasi penuh tetap dilakukan sekali di layout admin via getUser().
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
-  if (!user && request.nextUrl.pathname.startsWith("/admin")) {
+  if (!session && request.nextUrl.pathname.startsWith("/admin")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;

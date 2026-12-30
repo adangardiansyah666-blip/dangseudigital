@@ -48,7 +48,7 @@ export default function LoginForm({ next }: { next: string }) {
 
         <h1 className="mt-6 text-2xl font-bold tracking-tight">Masuk Admin</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Masuk untuk mengelola produk dan melihat pesanan.
+          Masuk untuk mengelola katalog & pesanan toko di Supabase.
         </p>
 
         <form onSubmit={submit} className="mt-6 grid gap-4 text-left">

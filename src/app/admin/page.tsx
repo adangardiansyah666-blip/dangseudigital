@@ -18,7 +18,7 @@ export default async function AdminDashboard() {
     <div className="mx-auto max-w-5xl">
       <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Ringkasan toko {site.name}. Pesanan masuk lewat WhatsApp admin dan otomatis tercatat.
+        Ringkasan langsung dari Supabase : katalog, pesanan, dan pemasukan terkini untuk {site.name}.
       </p>
 
       <AdminStats

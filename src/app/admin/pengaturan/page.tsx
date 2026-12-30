@@ -7,8 +7,8 @@ export default function AdminSettings() {
     <div className="mx-auto max-w-5xl">
       <h1 className="text-2xl font-bold tracking-tight">Pengaturan</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Konfigurasi toko ada di <code className="rounded bg-slate-100 px-1">src/data/site.ts</code> dan{" "}
-        <code className="rounded bg-slate-100 px-1">src/data/products.ts</code>.
+        Identitas toko & rekening pembayaran. Katalog dan file produk dikelola di menu{" "}
+        <span className="font-medium text-emerald-700">Produk</span> lewat Supabase.
       </p>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">

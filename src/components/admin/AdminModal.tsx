@@ -9,12 +9,14 @@ export default function AdminModal({
   icon,
   onClose,
   children,
+  footer,
 }: {
   open: boolean;
   title: string;
   icon?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -29,14 +31,14 @@ export default function AdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <div className="flex items-center gap-2">
+      <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
+          <div className="flex items-center gap-2.5">
             {icon}
             <h2 className="text-lg font-bold text-slate-900">{title}</h2>
           </div>
@@ -49,7 +51,14 @@ export default function AdminModal({
             <CloseIcon className="size-4" /> Tutup
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+
+        {footer ? (
+          <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>
   );

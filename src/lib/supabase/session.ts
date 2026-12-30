@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient as createSsrServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -25,12 +26,13 @@ export async function createAuthClient() {
   );
 }
 
-export async function getAdminSession() {
+// Di-cache per request supaya getUser() hanya dipanggil 1x (bukan per query).
+export const getAdminSession = cache(async () => {
   const supabase = await createAuthClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
   return data.user;
-}
+});
 
 export async function requireAdmin() {
   const user = await getAdminSession();

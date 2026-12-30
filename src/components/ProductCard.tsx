@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { Product } from "@/data/products";
+import type { ProductWithFiles } from "@/lib/products";
 import { rupiah } from "@/lib/format";
+import { EyeIcon, StarIcon } from "./icons";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product }: { product: ProductWithFiles }) {
   return (
     <Link
       href={`/produk/${product.slug}`}
@@ -11,8 +12,13 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className={`relative flex h-36 items-center justify-center bg-gradient-to-br ${product.gradient}`}>
         <span className="text-5xl drop-shadow">{product.emoji}</span>
         {product.badge ? (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-            {product.badge}
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+            <StarIcon className="size-3" /> {product.badge}
+          </span>
+        ) : null}
+        {product.previewPath ? (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-900/70 px-2.5 py-1 text-[11px] font-semibold text-white">
+            <EyeIcon className="size-3" /> Pratinjau
           </span>
         ) : null}
       </div>

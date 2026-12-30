@@ -13,7 +13,7 @@ export default async function AdminOrders() {
     <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-bold tracking-tight">Pesanan</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Pesanan dari form toko tersimpan otomatis di Supabase. Konfirmasi pembayaran tetap lewat WhatsApp.
+        Semua pesanan tersimpan otomatis di Supabase. Kelola status dan detail pesanan langsung dari sini.
       </p>
       <AdminOrdersTable
         orders={orders}

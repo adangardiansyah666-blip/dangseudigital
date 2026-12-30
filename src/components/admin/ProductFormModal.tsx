@@ -2,27 +2,43 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Product } from "@/data/products";
-import { saveProduct, type ProductInput } from "@/lib/admin-actions";
+import type { ProductWithFiles } from "@/lib/products";
+import { getProductFileUrl, saveProductForm } from "@/lib/admin-actions";
 import { swalAlert, swalConfirm, swalToast } from "@/lib/swal";
 import AdminModal from "./AdminModal";
-import { BoxIcon, CloseIcon, SaveIcon } from "@/components/icons";
+import {
+  BoxIcon,
+  CloseIcon,
+  DownloadIcon,
+  FileIcon,
+  ImageIcon,
+  SaveIcon,
+} from "@/components/icons";
 
-const emptyInput: ProductInput = {
-  slug: "",
-  name: "",
-  tagline: "",
-  description: "",
-  price: 0,
-  oldPrice: null,
-  category: "template",
-  badge: "",
-  gradient: "from-emerald-500 to-teal-700",
-  emoji: "📦",
-  featuresText: "",
-  fileHint: "",
-  active: true,
-};
+function formatSize(bytes: number | null) {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function Section({
+  title,
+  desc,
+  children,
+}: {
+  title: string;
+  desc?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-4">
+      <h3 className="text-sm font-bold text-slate-800">{title}</h3>
+      {desc ? <p className="mt-0.5 text-xs text-slate-400">{desc}</p> : null}
+      <div className="mt-3 grid gap-3.5">{children}</div>
+    </section>
+  );
+}
 
 export default function ProductFormModal({
   open,
@@ -30,48 +46,29 @@ export default function ProductFormModal({
   onClose,
 }: {
   open: boolean;
-  product: Product | null;
+  product: ProductWithFiles | null;
   onClose: () => void;
 }) {
   const router = useRouter();
   const isEdit = Boolean(product);
-  const [form, setForm] = useState<ProductInput>(() =>
-    product
-      ? {
-          slug: product.slug,
-          name: product.name,
-          tagline: product.tagline,
-          description: product.description,
-          price: product.price,
-          oldPrice: product.oldPrice ?? null,
-          category: product.category,
-          badge: product.badge ?? "",
-          gradient: product.gradient,
-          emoji: product.emoji,
-          featuresText: product.features.join("\n"),
-          fileHint: product.fileHint,
-          active: true,
-        }
-      : emptyInput,
-  );
   const [pending, startTransition] = useTransition();
 
-  function set<K extends keyof ProductInput>(key: K, value: ProductInput[K]) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }
-
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    fd.set("active", fd.get("active") ? "true" : "false");
+
     const ok = await swalConfirm({
       title: isEdit ? "Simpan perubahan produk?" : "Tambahkan produk ini?",
-      text: form.name,
+      text: String(fd.get("name") || ""),
       icon: "question",
       confirmButtonText: "Ya, simpan",
     });
     if (!ok) return;
 
     startTransition(async () => {
-      const res = await saveProduct(form, isEdit);
+      const res = await saveProductForm(fd, isEdit);
       if (!res.ok) {
         await swalAlert({ title: "Gagal menyimpan", text: res.error, icon: "error" });
         return;
@@ -82,166 +79,241 @@ export default function ProductFormModal({
     });
   }
 
+  async function downloadOriginal() {
+    if (!product?.filePath) return;
+    const url = await getProductFileUrl(product.slug);
+    if (!url) {
+      await swalAlert({ title: "File belum ada", text: "Unggah file asli produk terlebih dahulu.", icon: "warning" });
+      return;
+    }
+    window.open(url, "_blank", "noopener");
+  }
+
+  const footer = (
+    <div className="flex items-center justify-end gap-2">
+      <button
+        type="button"
+        onClick={onClose}
+        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+      >
+        <CloseIcon className="size-4" /> Batal
+      </button>
+      <button
+        type="submit"
+        form="product-form"
+        disabled={pending}
+        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+      >
+        <SaveIcon className="size-4" /> {pending ? "Menyimpan..." : "Simpan"}
+      </button>
+    </div>
+  );
+
   return (
     <AdminModal
       open={open}
       title={isEdit ? "Edit Produk" : "Tambah Produk"}
       icon={<BoxIcon className="size-5 text-emerald-700" />}
       onClose={onClose}
+      footer={footer}
     >
-      <form onSubmit={submit} className="grid gap-3 text-sm">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Slug</span>
+      <form id="product-form" onSubmit={submit} className="grid gap-4 text-sm">
+        <Section title="Informasi dasar" desc="Judul dan penjelasan yang tampil di halaman toko.">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Slug</span>
+              <input
+                name="slug"
+                defaultValue={product?.slug ?? ""}
+                disabled={isEdit}
+                required
+                placeholder="template-keuangan-umkm"
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Nama produk</span>
+              <input
+                name="name"
+                defaultValue={product?.name ?? ""}
+                required
+                placeholder="Template Keuangan UMKM"
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+          </div>
+
+          <label className="grid gap-1.5">
+            <span className="font-medium text-slate-700">Tagline</span>
             <input
-              value={form.slug}
-              onChange={(e) => set("slug", e.target.value)}
-              disabled={isEdit}
-              required
-              placeholder="template-keuangan-umkm"
-              className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500 disabled:bg-slate-100"
-            />
-          </label>
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Nama produk</span>
-            <input
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              required
+              name="tagline"
+              defaultValue={product?.tagline ?? ""}
+              placeholder="Pembukuan sederhana siap pakai di Excel"
               className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
             />
           </label>
-        </div>
 
-        <label className="grid gap-1">
-          <span className="font-medium text-slate-700">Tagline</span>
-          <input
-            value={form.tagline}
-            onChange={(e) => set("tagline", e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-          />
-        </label>
-
-        <label className="grid gap-1">
-          <span className="font-medium text-slate-700">Deskripsi</span>
-          <textarea
-            value={form.description}
-            onChange={(e) => set("description", e.target.value)}
-            rows={3}
-            className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-          />
-        </label>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Harga (Rp)</span>
-            <input
-              type="number"
-              min={0}
-              value={form.price}
-              onChange={(e) => set("price", Number(e.target.value) || 0)}
+          <label className="grid gap-1.5">
+            <span className="font-medium text-slate-700">Deskripsi</span>
+            <textarea
+              name="description"
+              defaultValue={product?.description ?? ""}
+              rows={3}
               className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
             />
           </label>
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Harga lama (opsional)</span>
+        </Section>
+
+        <Section title="Harga & kategori">
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Harga (Rp)</span>
+              <input
+                name="price"
+                type="number"
+                min={0}
+                defaultValue={product?.price ?? 0}
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Harga lama (opsional)</span>
+              <input
+                name="oldPrice"
+                type="number"
+                min={0}
+                defaultValue={product?.oldPrice ?? ""}
+                placeholder="Kosongkan"
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Kategori</span>
+              <select
+                name="category"
+                defaultValue={product?.category ?? "template"}
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
+              >
+                <option value="template">Template</option>
+                <option value="ebook">E-book</option>
+                <option value="worksheet">Worksheet</option>
+                <option value="aplikasi">Aplikasi</option>
+                <option value="bundle">Bundle</option>
+              </select>
+            </label>
+          </div>
+          <label className="flex items-center gap-2 font-medium text-slate-700">
             <input
-              type="number"
-              min={0}
-              value={form.oldPrice ?? ""}
-              onChange={(e) => set("oldPrice", e.target.value ? Number(e.target.value) : null)}
+              type="checkbox"
+              name="active"
+              defaultChecked={product ? true : true}
+              className="size-4 accent-emerald-600"
+            />
+            Aktif tampil di toko
+          </label>
+        </Section>
+
+        <Section
+          title="File asli & pratinjau"
+          desc="File asli tersimpan privat di Supabase Storage. Calon pembeli melihat pratinjau di halaman produk."
+        >
+          {product?.fileName ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <FileIcon className="size-4" /> {product.fileName} ({formatSize(product.fileSize)})
+              </span>
+              <button
+                type="button"
+                onClick={downloadOriginal}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                <DownloadIcon className="size-3.5" /> Unduh file asli
+              </button>
+            </div>
+          ) : null}
+
+          <label className="grid gap-1.5">
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+              <FileIcon className="size-4 text-emerald-700" /> File asli produk
+            </span>
+            <input
+              name="originalFile"
+              type="file"
+              className="block w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            />
+            <span className="text-xs text-slate-400">Maks 25 MB. Kosongkan jika tidak mengganti file.</span>
+          </label>
+
+          <label className="grid gap-1.5">
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+              <ImageIcon className="size-4 text-sky-700" /> File pratinjau (opsional)
+            </span>
+            <input
+              name="previewFile"
+              type="file"
+              accept="application/pdf,image/*"
+              className="block w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            />
+            <span className="text-xs text-slate-400">
+              PDF atau gambar, maks 15 MB. Jika kosong dan file asli PDF/gambar, otomatis dipakai sebagai pratinjau.
+            </span>
+          </label>
+        </Section>
+
+        <Section title="Fitur & format file">
+          <label className="grid gap-1.5">
+            <span className="font-medium text-slate-700">Daftar fitur (satu per baris)</span>
+            <textarea
+              name="features"
+              defaultValue={product?.features.join("\n") ?? ""}
+              rows={4}
+              placeholder={"Rekap otomatis\nLaporan bulanan\nPanduan penggunaan"}
               className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
             />
           </label>
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Kategori</span>
-            <select
-              value={form.category}
-              onChange={(e) => set("category", e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-            >
-              <option value="template">Template</option>
-              <option value="ebook">E-book</option>
-              <option value="worksheet">Worksheet</option>
-              <option value="aplikasi">Aplikasi</option>
-              <option value="bundle">Bundle</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Badge</span>
+          <label className="grid gap-1.5">
+            <span className="font-medium text-slate-700">Format file (teks singkat)</span>
             <input
-              value={form.badge}
-              onChange={(e) => set("badge", e.target.value)}
-              placeholder="Terlaris"
+              name="fileHint"
+              defaultValue={product?.fileHint ?? ""}
+              placeholder="File Excel (.xlsx) + panduan PDF"
               className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
             />
           </label>
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Emoji</span>
-            <input
-              value={form.emoji}
-              onChange={(e) => set("emoji", e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-            />
-          </label>
-          <label className="grid gap-1">
-            <span className="font-medium text-slate-700">Gradient Tailwind</span>
-            <input
-              value={form.gradient}
-              onChange={(e) => set("gradient", e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-            />
-          </label>
-        </div>
+        </Section>
 
-        <label className="grid gap-1">
-          <span className="font-medium text-slate-700">Fitur (satu per baris)</span>
-          <textarea
-            value={form.featuresText}
-            onChange={(e) => set("featuresText", e.target.value)}
-            rows={4}
-            className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-          />
-        </label>
-
-        <label className="grid gap-1">
-          <span className="font-medium text-slate-700">Format file</span>
-          <input
-            value={form.fileHint}
-            onChange={(e) => set("fileHint", e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500"
-          />
-        </label>
-
-        <label className="flex items-center gap-2 font-medium text-slate-700">
-          <input
-            type="checkbox"
-            checked={form.active}
-            onChange={(e) => set("active", e.target.checked)}
-            className="size-4 accent-emerald-600"
-          />
-          Aktif tampil di toko
-        </label>
-
-        <div className="mt-2 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-          >
-            <CloseIcon className="size-4" /> Batal
-          </button>
-          <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-          >
-            <SaveIcon className="size-4" /> {pending ? "Menyimpan..." : "Simpan"}
-          </button>
-        </div>
+        <details className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-medium text-slate-600">
+            Opsi tampilan lanjutan (badge, emoji, warna kartu)
+          </summary>
+          <div className="mt-3 grid gap-3.5 sm:grid-cols-3">
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Badge</span>
+              <input
+                name="badge"
+                defaultValue={product?.badge ?? ""}
+                placeholder="Terlaris"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Emoji</span>
+              <input
+                name="emoji"
+                defaultValue={product?.emoji ?? "📦"}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="grid gap-1.5">
+              <span className="font-medium text-slate-700">Gradient Tailwind</span>
+              <input
+                name="gradient"
+                defaultValue={product?.gradient ?? "from-emerald-500 to-teal-700"}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-emerald-500"
+              />
+            </label>
+          </div>
+        </details>
       </form>
     </AdminModal>
   );

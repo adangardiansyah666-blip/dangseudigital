@@ -3,22 +3,24 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Product } from "@/data/products";
+import type { ProductWithFiles } from "@/lib/products";
 import { rupiah } from "@/lib/format";
 import { deleteProduct } from "@/lib/admin-actions";
 import { swalAlert, swalConfirm, swalToast } from "@/lib/swal";
 import ProductFormModal from "./ProductFormModal";
 import {
   EyeIcon,
+  FileIcon,
+  ImageIcon,
   PencilIcon,
   PlusIcon,
   TrashIcon,
 } from "@/components/icons";
 
-export default function AdminProductsTable({ products }: { products: Product[] }) {
+export default function AdminProductsTable({ products }: { products: ProductWithFiles[] }) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selected, setSelected] = useState<ProductWithFiles | null>(null);
   const [pending, startTransition] = useTransition();
 
   function openAdd() {
@@ -26,12 +28,12 @@ export default function AdminProductsTable({ products }: { products: Product[] }
     setModalOpen(true);
   }
 
-  function openEdit(p: Product) {
+  function openEdit(p: ProductWithFiles) {
     setSelected(p);
     setModalOpen(true);
   }
 
-  function handleDelete(p: Product) {
+  function handleDelete(p: ProductWithFiles) {
     startTransition(async () => {
       const ok = await swalConfirm({
         title: "Hapus produk?",
@@ -82,6 +84,20 @@ export default function AdminProductsTable({ products }: { products: Product[] }
                     <div>
                       <p className="font-medium">{p.name}</p>
                       <p className="text-xs text-slate-400">{p.tagline}</p>
+                      <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
+                        {p.fileName ? (
+                          <span className="inline-flex items-center gap-1 text-emerald-700">
+                            <FileIcon className="size-3" /> {p.fileName}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Belum ada file asli</span>
+                        )}
+                        {p.previewPath ? (
+                          <span className="inline-flex items-center gap-1 text-sky-700">
+                            <ImageIcon className="size-3" /> Pratinjau aktif
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </td>
