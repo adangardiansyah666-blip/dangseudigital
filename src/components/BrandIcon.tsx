@@ -2,7 +2,7 @@ const brandIcons: Record<string, string> = {
   bca: "/brands/bca.png",
   seabank: "/brands/seabank.png",
   dana: "/brands/dana.png",
-  gopay: "/brands/gopay.svg",
+  gopay: "/brands/gopay.png",
 };
 
 const brandColors: Record<string, string> = {
