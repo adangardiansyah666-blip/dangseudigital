@@ -83,46 +83,54 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               ) : null}
             </div>
 
-            {previewUrl ? (
-              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center gap-2">
-                  <EyeIcon className="size-5 text-emerald-700" />
-                  <div>
-                    <h2 className="font-semibold">Pratinjau Produk</h2>
-                    <p className="text-xs text-slate-500">
-                      Lihat isi produk sebelum membeli : {product.previewName ?? "pratinjau"}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                  {isImage ? (
-                    <img
-                      src={previewUrl}
-                      alt={`Pratinjau ${product.name}`}
-                      className="mx-auto max-h-[600px] w-full object-contain"
-                    />
-                  ) : isPdf ? (
-                    <iframe
-                      src={previewUrl}
-                      title={`Pratinjau ${product.name}`}
-                      className="h-[560px] w-full"
-                    />
-                  ) : (
-                    <div className="grid gap-2 p-6 text-center text-sm text-slate-600">
-                      <p>Pratinjau tersedia dalam format berkas khusus.</p>
-                      <a
-                        href={previewUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 font-semibold text-emerald-700 hover:underline"
-                      >
-                        <EyeIcon className="size-4" /> Buka pratinjau
-                      </a>
-                    </div>
-                  )}
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-2">
+                <EyeIcon className="size-5 text-emerald-700" />
+                <div>
+                  <h2 className="font-semibold">Pratinjau Produk</h2>
+                  <p className="text-xs text-slate-500">
+                    {previewUrl
+                      ? `Lihat isi produk sebelum membeli : ${product.previewName ?? "pratinjau"}`
+                      : "Pratinjau membantu calon pembeli melihat isi produk sebelum order."}
+                  </p>
                 </div>
               </div>
-            ) : null}
+              <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                {previewUrl && isImage ? (
+                  <img
+                    src={previewUrl}
+                    alt={`Pratinjau ${product.name}`}
+                    className="mx-auto max-h-[600px] w-full object-contain"
+                  />
+                ) : previewUrl && isPdf ? (
+                  <iframe
+                    src={previewUrl}
+                    title={`Pratinjau ${product.name}`}
+                    className="h-[560px] w-full"
+                  />
+                ) : previewUrl ? (
+                  <div className="grid gap-2 p-6 text-center text-sm text-slate-600">
+                    <p>Pratinjau tersedia dalam format berkas khusus.</p>
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 font-semibold text-emerald-700 hover:underline"
+                    >
+                      <EyeIcon className="size-4" /> Buka pratinjau
+                    </a>
+                  </div>
+                ) : (
+                  <div className="grid gap-2 p-8 text-center text-sm text-slate-500">
+                    <EyeIcon className="mx-auto size-8 text-slate-300" />
+                    <p className="font-medium text-slate-700">Pratinjau belum tersedia</p>
+                    <p className="text-xs">
+                      Untuk produk Excel/ZIP, admin bisa mengunggah screenshot atau PDF pratinjau agar isi produk bisa dilihat calon pembeli.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="grid content-start gap-5 lg:col-span-2">

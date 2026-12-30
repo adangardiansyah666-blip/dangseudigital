@@ -256,7 +256,7 @@ export default function ProductFormModal({
               className="block w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
             />
             <span className="text-xs text-slate-400">
-              PDF atau gambar, maks 15 MB. Jika kosong dan file asli PDF/gambar, otomatis dipakai sebagai pratinjau.
+              PDF atau gambar, maks 15 MB. Jika file asli PDF/gambar, otomatis dipakai sebagai pratinjau. Untuk Excel/ZIP, unggah screenshot atau PDF pratinjau di sini agar calon pembeli bisa melihat isinya.
             </span>
           </label>
         </Section>
