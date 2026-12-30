@@ -58,6 +58,7 @@ export default function ProductFormModal({
     const form = e.currentTarget;
     const fd = new FormData(form);
     fd.set("active", fd.get("active") ? "true" : "false");
+    if (isEdit && product) fd.set("slug", product.slug);
 
     const ok = await swalConfirm({
       title: isEdit ? "Simpan perubahan produk?" : "Tambahkan produk ini?",
@@ -125,10 +126,10 @@ export default function ProductFormModal({
               <input
                 name="slug"
                 defaultValue={product?.slug ?? ""}
-                disabled={isEdit}
+                readOnly={isEdit}
                 required
                 placeholder="template-keuangan-umkm"
-                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="rounded-xl border border-slate-200 px-3 py-2 outline-none focus:border-emerald-500 read-only:cursor-not-allowed read-only:bg-slate-100 read-only:text-slate-500"
               />
             </label>
             <label className="grid gap-1.5">
@@ -206,7 +207,7 @@ export default function ProductFormModal({
             <input
               type="checkbox"
               name="active"
-              defaultChecked={product ? true : true}
+              defaultChecked={product?.active ?? true}
               className="size-4 accent-emerald-600"
             />
             Aktif tampil di toko

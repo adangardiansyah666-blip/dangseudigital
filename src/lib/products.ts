@@ -26,6 +26,7 @@ type ProductRow = {
 };
 
 export type ProductWithFiles = Product & {
+  active: boolean;
   filePath: string | null;
   fileName: string | null;
   fileSize: number | null;
@@ -49,6 +50,7 @@ function mapProduct(row: ProductRow): ProductWithFiles {
     emoji: row.emoji,
     features: row.features ?? [],
     fileHint: row.file_hint,
+    active: row.active,
     filePath: row.file_path,
     fileName: row.file_name,
     fileSize: row.file_size,
