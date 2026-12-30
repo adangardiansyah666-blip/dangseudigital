@@ -5,6 +5,7 @@ import { payments, site } from "@/data/site";
 import type { Product } from "@/data/products";
 import { rupiah, waLink } from "@/lib/format";
 import { createOrder } from "@/lib/orders";
+import { swalAlert, swalToast } from "@/lib/swal";
 import { WaIcon } from "./icons";
 
 export default function OrderForm({ product }: { product: Product }) {
@@ -13,7 +14,6 @@ export default function OrderForm({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [metode, setMetode] = useState(payments[0]?.id ?? "");
   const [catatan, setCatatan] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const total = useMemo(() => product.price * qty, [product.price, qty]);
@@ -21,7 +21,6 @@ export default function OrderForm({ product }: { product: Product }) {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     startTransition(async () => {
       const result = await createOrder({
         productSlug: product.slug,
@@ -35,7 +34,11 @@ export default function OrderForm({ product }: { product: Product }) {
       });
 
       if (!result.ok) {
-        setError(`Pesanan gagal disimpan : ${result.error}. Coba lagi.`);
+        await swalAlert({
+          title: "Pesanan gagal disimpan",
+          text: `${result.error}. Silakan coba lagi.`,
+          icon: "error",
+        });
         return;
       }
 
@@ -53,6 +56,7 @@ export default function OrderForm({ product }: { product: Product }) {
       if (catatan.trim()) lines.push(`• Catatan : ${catatan.trim()}`);
       lines.push("", "Mohon info langkah selanjutnya. Terima kasih!");
       window.open(waLink(site.waAdmin, lines.join("\n")), "_blank", "noopener");
+      await swalToast("Pesanan tersimpan, membuka WhatsApp", "success");
     });
   }
 
@@ -125,8 +129,6 @@ export default function OrderForm({ product }: { product: Product }) {
           />
         </label>
       </div>
-
-      {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
 
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
         <div>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import AdminNav from "@/components/admin/AdminNav";
 import LogoutButton from "@/components/admin/LogoutButton";
 import LogoMark from "@/components/LogoMark";
+import { HomeIcon } from "@/components/icons";
 import { getAdminSession } from "@/lib/supabase/session";
 
 export const instant = false;
@@ -22,8 +23,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           Admin
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/" className="text-sm text-emerald-700">
-            Lihat toko
+          <Link href="/" className="inline-flex items-center gap-1 text-sm text-emerald-700">
+            <HomeIcon className="size-4" /> Lihat toko
           </Link>
           <LogoutButton compact />
         </div>
@@ -42,8 +43,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 {user.email ?? "Admin"}
               </p>
               <LogoutButton />
-              <Link href="/" className="block rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">
-                ← Kembali ke toko
+              <Link href="/" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">
+                <HomeIcon className="size-4" /> Kembali ke toko
               </Link>
             </div>
           </div>

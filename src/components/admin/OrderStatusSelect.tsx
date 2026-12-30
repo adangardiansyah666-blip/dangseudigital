@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updateOrderStatus, type OrderStatus } from "@/lib/orders";
+import { useRouter } from "next/navigation";
+import { updateOrderStatusAction } from "@/lib/admin-actions";
+import type { OrderStatus } from "@/lib/orders";
+import { swalAlert, swalConfirm, swalToast } from "@/lib/swal";
 
 const labels: Record<OrderStatus, string> = {
   baru: "Baru",
@@ -24,41 +27,47 @@ export default function OrderStatusSelect({
   orderCode: string;
   initialStatus: OrderStatus;
 }) {
+  const router = useRouter();
   const [status, setStatus] = useState<OrderStatus>(initialStatus);
-  const [isPending, startTransition] = useTransition();
-  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
   function onChange(next: OrderStatus) {
     const prev = status;
-    setStatus(next);
-    setMsg(null);
     startTransition(async () => {
-      const res = await updateOrderStatus(orderCode, next);
+      const ok = await swalConfirm({
+        title: "Ubah status pesanan?",
+        text: `${orderCode} → ${labels[next]}`,
+        icon: "question",
+        confirmButtonText: "Ya, ubah",
+      });
+      if (!ok) {
+        setStatus(prev);
+        return;
+      }
+      const res = await updateOrderStatusAction(orderCode, next);
       if (!res.ok) {
         setStatus(prev);
-        setMsg("Gagal simpan");
-      } else {
-        setMsg("Tersimpan");
-        setTimeout(() => setMsg(null), 1500);
+        await swalAlert({ title: "Gagal mengubah status", text: res.error, icon: "error" });
+        return;
       }
+      setStatus(next);
+      await swalToast("Status pesanan diperbarui", "success");
+      router.refresh();
     });
   }
 
   return (
-    <div>
-      <select
-        value={status}
-        disabled={isPending}
-        onChange={(e) => onChange(e.target.value as OrderStatus)}
-        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none ${colors[status]}`}
-      >
-        {(Object.keys(labels) as OrderStatus[]).map((s) => (
-          <option key={s} value={s}>
-            {labels[s]}
-          </option>
-        ))}
-      </select>
-      {msg ? <p className="mt-1 text-[11px] text-slate-400">{msg}</p> : null}
-    </div>
+    <select
+      value={status}
+      disabled={pending}
+      onChange={(e) => onChange(e.target.value as OrderStatus)}
+      className={`rounded-lg border px-2 py-1.5 text-xs font-semibold outline-none ${colors[status]}`}
+    >
+      {(Object.keys(labels) as OrderStatus[]).map((s) => (
+        <option key={s} value={s}>
+          {labels[s]}
+        </option>
+      ))}
+    </select>
   );
 }

@@ -1,5 +1,6 @@
 import { payments, site } from "@/data/site";
 import BrandIcon from "@/components/BrandIcon";
+import { ArrowRightIcon } from "@/components/icons";
 
 export default function AdminSettings() {
   return (
@@ -53,8 +54,8 @@ export default function AdminSettings() {
           {Object.entries(site.socials).map(([name, url]) => (
             <li key={name} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2">
               <span className="capitalize text-slate-500">{name}</span>
-              <a href={url} target="_blank" rel="noreferrer" className="font-medium text-emerald-700 hover:underline">
-                Buka
+              <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline">
+                Buka <ArrowRightIcon className="size-4" />
               </a>
             </li>
           ))}
@@ -62,7 +63,7 @@ export default function AdminSettings() {
       </section>
 
       <p className="mt-4 text-xs text-slate-400">
-        Catatan : halaman admin ini masih read-only. Semua perubahan dilakukan di file konfigurasi.
+        Catatan : produk dan pesanan dikelola lewat menu Produk dan Pesanan (tambah/edit/hapus via modal, dikonfirmasi dengan SweetAlert).
       </p>
     </div>
   );

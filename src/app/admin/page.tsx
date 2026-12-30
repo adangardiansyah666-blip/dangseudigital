@@ -4,6 +4,7 @@ import { getAllProducts } from "@/lib/products";
 import { getOrders } from "@/lib/orders";
 import { rupiah } from "@/lib/format";
 import AdminStats from "@/components/admin/AdminStats";
+import { ArrowRightIcon, WaIcon } from "@/components/icons";
 import { connection } from "next/server";
 
 export const instant = false;
@@ -34,8 +35,8 @@ export default async function AdminDashboard() {
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h2 className="font-semibold">Produk terbaru</h2>
-          <Link href="/admin/produk" className="text-sm text-emerald-700 hover:underline">
-            Lihat semua
+          <Link href="/admin/produk" className="inline-flex items-center gap-1 text-sm text-emerald-700 hover:underline">
+            Lihat semua <ArrowRightIcon className="size-4" />
           </Link>
         </div>
         <ul className="divide-y divide-slate-100">
@@ -56,8 +57,8 @@ export default async function AdminDashboard() {
 
       <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
         Pesanan baru dari form toko otomatis tersimpan ke database, lalu pembeli diarahkan ke WhatsApp{" "}
-        <a className="font-semibold underline" href={`https://wa.me/${site.waAdmin}`} target="_blank" rel="noreferrer">
-          {site.waAdminDisplay}
+        <a className="inline-flex items-center gap-1 font-semibold underline" href={`https://wa.me/${site.waAdmin}`} target="_blank" rel="noreferrer">
+          <WaIcon className="size-4" /> {site.waAdminDisplay}
         </a>{" "}
         untuk konfirmasi pembayaran.
       </div>
